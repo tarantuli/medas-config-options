@@ -17,8 +17,7 @@ class ListOptionsTest extends TestCase
         try {
             service(ListOptions::class)->process(new CommandInput());
         }
-
-        finally{
+        finally {
             $output = ob_get_clean();
         }
 

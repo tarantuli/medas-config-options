@@ -7,6 +7,7 @@ namespace Medas\ConfigOptions;
 use Medas\Core\{
     Attributes\ConfigValue,
     Attributes\Service,
+    Exceptions\IntersectionTypeNotSupported,
     HandlesByCompiling,
     Interfaces\CompilableParameterResolver,
     Interfaces\ConfigManager,
@@ -36,7 +37,10 @@ class ConfigOptionResolver implements CompilableParameterResolver
         $configValue = $attributes[0]->newInstance();
 
         $types = array_map(
-            static fn(\ReflectionNamedType $type): array => [$type->getName(), $type->allowsNull()],
+            static fn(\ReflectionNamedType|\ReflectionIntersectionType $type): array
+                => $type instanceof \ReflectionIntersectionType
+                    ? throw new IntersectionTypeNotSupported($parameter, $type)
+                    : [$type->getName(), $type->allowsNull()],
             normalizeType($parameter->getType())
         );
 
