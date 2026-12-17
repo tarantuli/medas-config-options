@@ -15,6 +15,12 @@ use Medas\Core\Interfaces\ConfigOption;
 
 // This file should be in the global namespace
 if (!function_exists('option')) {
+    /**
+     * Returns the value of a config option. Where possible, inject it with the `ConfigValue` attribute instead.
+     *
+     * @throws \Medas\ConfigOptions\Exceptions\NoConfigValueFound When there's no configured value and no default.
+     * @throws \Medas\ConfigOptions\Exceptions\ValueDoesNotPassValidator When the option refuses the configured value.
+     */
     function option(ConfigOption $option): mixed
     {
         return service(OptionController::class)->getValue($option);

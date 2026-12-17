@@ -37,15 +37,33 @@ use Medas\Core\{
     StringMaker\Settings
 };
 
+/**
+ * Console command `config-options:list` (alias `options`): prints every config option with its description, default and
+ * current value, arranged as in a `.yaml` file. With arguments, only the options that have all those texts in their
+ * name or description.
+ *
+ * The value of a sensitive option isn't shown, unless the command is run with `--show-sensitive`. Its default is always
+ * shown.
+ *
+ * @assumes Every configured value is valid. The list stops at the first one that its option refuses.
+ * @see \Medas\Core\Interfaces\IsSensitive
+ */
 #[Service]
 readonly class ListOptions extends BaseConsoleCommand
 {
     private Settings $stringMakerSettings;
 
     public function __construct(
+        /** Finds the options. */
         private Collector        $collector,
+
+        /** The `config-options` group this command is listed under. */
         private Group            $group,
+
+        /** Has the current values. */
         private OptionController $optionController,
+
+        /** Prints the list. */
         private Printer          $printer,
     )
     {

@@ -25,16 +25,40 @@ use Medas\Core\{
     ParameterResolverResult
 };
 
+/**
+ * Gives parameters with the `ConfigValue` attribute their value from the configuration. `ConfigOptionsPackage`
+ * registers it, so it works in every service.
+ *
+ * Text is converted when the parameter asks for another type: `'true'` and `'false'` for a `bool`, digits for an `int`
+ * or `float`, and `'null'` for a type that allows it. A value that can't be converted is passed on as it is, so PHP
+ * refuses it.
+ *
+ * A parameter without a configured value or a default is left to its own default.
+ *
+ * @cache The path and default of an option are part of the plan for a service, which is cached. In development, a
+ *        changed option is noticed by itself; elsewhere, clear the caches.
+ * @see \Medas\Core\Attributes\ConfigValue
+ * @see CompiledConfigValue
+ */
 #[Service]
 class ConfigOptionResolver implements CompilableParameterResolver
 {
     use HandlesByCompiling;
 
+    /**
+     * Below zero, so resolvers with the normal priority go first.
+     */
     public function priority(): int
     {
         return -100;
     }
 
+    /**
+     * Returns what's needed to find the value later, or `null` when the parameter doesn't have the attribute.
+     *
+     * @throws Exceptions\ConfigValueDoesNotImplementOption When the attribute doesn't name a config option.
+     * @throws IntersectionTypeNotSupported When the parameter has an intersection type.
+     */
     public function compile(\ReflectionParameter|\ReflectionProperty $parameter): CompiledConfigValue|null
     {
         if (!$attributes = $parameter->getAttributes(ConfigValue::class)) {
@@ -98,7 +122,10 @@ class ConfigOptionResolver implements CompilableParameterResolver
     }
 
     /**
+     * Returns the value for a parameter, or an unsuccessful result when there's none.
+     *
      * @param CompiledConfigValue $compiled
+     * @throws Exceptions\ValueDoesNotPassValidator When the option refuses the configured value.
      */
     public function resolveCompiled(object $compiled): ParameterResolverResult
     {

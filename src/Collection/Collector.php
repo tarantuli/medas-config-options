@@ -19,6 +19,10 @@ use Medas\Core\{
     Interfaces\ConfigOption
 };
 
+/**
+ * Finds every config option and config group in the application, for example to list them. Any service that implements
+ * `ConfigOption` or `ConfigGroup` is found automatically.
+ */
 #[Service]
 readonly class Collector
 {
@@ -31,6 +35,7 @@ readonly class Collector
         $this->configOptions = new CachedImplementorList(ConfigOption::class);
     }
 
+    /** Returns all groups and options, arranged by what they're in. */
     public function collect(): OptionCollection
     {
         $groups = $this->gatherGroups();

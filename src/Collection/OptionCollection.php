@@ -14,22 +14,31 @@ namespace Medas\ConfigOptions\Collection;
 
 use Medas\Core\Interfaces\{ConfigGroup, ConfigOption};
 
+/**
+ * All config groups and options of the application, arranged so that you can go through them from the top down.
+ *
+ * @see Collector
+ */
 class OptionCollection
 {
-    /** Key used in $groups for top-level groups that have no parent. */
+    /** The key in `$groups` of the groups that have no parent. */
     public const string ROOT_GROUP_KEY = '__root__';
 
     public function __construct(
-        /** @var ConfigGroup[][] */
+        /** @var ConfigGroup[][] The groups by the class of their parent */
         public array $groups = [],
 
-        /** @var ConfigOption[][] */
+        /** @var ConfigOption[][] The options by the class of their group */
         public array $options = [],
     )
     {
     }
 
-    /** @return ConfigGroup[] */
+    /**
+     * Returns the groups at the top, to start from.
+     *
+     * @return ConfigGroup[]
+     */
     public function rootGroups(): array
     {
         return $this->groups[self::ROOT_GROUP_KEY] ?? [];

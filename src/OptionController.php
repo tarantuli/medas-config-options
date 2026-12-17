@@ -21,18 +21,31 @@ use Medas\Core\{
     Interfaces\Validator
 };
 
+/**
+ * The default `ConfigOptionController`.
+ *
+ * @state Remembers the value of each option after it has been asked for once. A later `ConfigManager::setValue()` has
+ *        no effect on that option anymore.
+ */
 #[Service]
 readonly class OptionController implements ConfigOptionController
 {
     private \SplObjectStorage $values;
 
     public function __construct(
+        /** Has the configured values. */
         private ConfigManager $configManager,
     )
     {
         $this->values = new \SplObjectStorage();
     }
 
+    /**
+     * Returns the configured value, checked and converted by the option if it does that, or else the default.
+     *
+     * @throws Exceptions\NoConfigValueFound When there's no configured value and no default.
+     * @throws Exceptions\ValueDoesNotPassValidator When the option refuses the configured value.
+     */
     public function getValue(ConfigOption $option): mixed
     {
         if ($this->values->offsetExists($option)) {
@@ -68,6 +81,9 @@ readonly class OptionController implements ConfigOptionController
         throw new Exceptions\NoConfigValueFound($option);
     }
 
+    /**
+     * Returns the path of the option in the configuration, such as `console.null-glyph`.
+     */
     public function getPath(ConfigOption $option): string
     {
         $path = $option->name();

@@ -15,6 +15,9 @@ namespace Medas\ConfigOptions\ConsoleCommands;
 use Medas\Console\Commands\{BaseConsoleCommandGroup, ConsoleCommandGroup};
 use Medas\Core\Attributes\Service;
 
+/**
+ * The `config-options` group of console commands.
+ */
 #[Service]
 readonly class Group extends BaseConsoleCommandGroup
 {
