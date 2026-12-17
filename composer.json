@@ -11,6 +11,7 @@
     }
   ],
   "type": "library",
+  "license": "MPL-2.0",
   "require": {
     "ext-ctype": "*",
     "ext-mbstring": "*",
