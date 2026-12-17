@@ -15,7 +15,7 @@ Key features:
 - **Scalar coercion** — string values from YAML or `.env` are automatically cast to `bool`, `int`, `float`, or `null` based on the declared type of the injection target
 - **Result caching** — resolved values are memoised in an `SplObjectStorage` on `OptionController` for the lifetime of the request
 - **`option()` global helper** — convenience function: `option(service(MyOption::class))`
-- **Console command** — `config-options:list` (alias: `config-options:options`) prints all registered options grouped by hierarchy, with descriptions, defaults, and live values
+- **Console command** — `config-options:list` (alias: `options`) prints all registered options grouped by hierarchy, with descriptions, defaults, and live values
 
 ## Usage
 
@@ -118,14 +118,19 @@ readonly class MailFromAddress implements ConfigOption, Validator
 **Adding serialization:**
 
 ```php
-use Medas\Core\Interfaces\Serializer;
+use Medas\Core\Interfaces\{Serializer, Type};
 
 #[Service]
 readonly class AllowedRecipientsOption implements ConfigOption, Serializer
 {
     // ... group(), name(), description(), hasDefault(), default()
 
-    public function unserialize(mixed $value): array
+    public function serialize(mixed $value): string
+    {
+        return implode(', ', $value);
+    }
+
+    public function unserialize(mixed $value, Type|null $type = null): array
     {
         // Raw config value: "alice@example.com, bob@example.com"
         return array_map('trim', explode(',', $value));
@@ -208,7 +213,7 @@ MAIL_FROM_ADDRESS=sender@myapp.com
 ```bash
 php bin/medas config-options:list
 # or
-php bin/medas config-options:options
+php bin/medas options
 
 # Filter by name or description substring
 php bin/medas config-options:list from

@@ -35,5 +35,5 @@ new ServiceManager(function (): ServiceConfigBuilder {
 });
 
 service(ConfigManager::class)
-    ->readEnv(__DIR__ . '/tests/Mockups/', '.env.test')
+    ->readEnv(__DIR__ . '/tests/MockUps/', '.env.test')
     ->addDirectory(__DIR__ . '/tests/MockUps');
